@@ -1,4 +1,5 @@
 import SwiftUI
+import PhotosUI
 
 @main
 struct FieldApp: App {
@@ -44,6 +45,11 @@ struct TodayView: View {
                         }
                         Text(visit.outcome).font(.subheadline.bold())
                         if !visit.note.isEmpty { Text(visit.note).foregroundStyle(.secondary) }
+                        if let data = visit.photo, let image = UIImage(data: data) {
+                            Image(uiImage: image).resizable().scaledToFit()
+                                .frame(maxHeight: 180).clipShape(.rect(cornerRadius: 12))
+                                .accessibilityLabel("Shop front of \(visit.shop)")
+                        }
                         Label(visit.synced ? "Synced" : "Pending sync",
                               systemImage: visit.synced ? "checkmark.circle.fill" : "clock")
                             .font(.caption.bold()).foregroundStyle(visit.synced ? Color.teal : .orange)
@@ -91,6 +97,8 @@ struct VisitForm: View {
     @State private var outcome = "Order placed"
     @State private var note = ""
     @State private var error = ""
+    @State private var selection: PhotosPickerItem?
+    @State private var photo: Data?
     private var name: String { shop.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
@@ -101,6 +109,34 @@ struct VisitForm: View {
                     ForEach(["Order placed", "Follow up", "No order", "Closed"], id: \.self) { Text($0) }
                 }.pickerStyle(.inline)
                 Section("Note") { TextField("Optional details", text: $note, axis: .vertical).lineLimit(3...8) }
+                Section("Shop front · Optional") {
+                    if let photo, let image = UIImage(data: photo) {
+                        Image(uiImage: image).resizable().scaledToFit().frame(maxHeight: 200)
+                            .accessibilityLabel("Selected shop front")
+                        Button("Remove photo", role: .destructive) { self.photo = nil }
+                    }
+                    if selection != nil {
+                        ProgressView("Preparing photo…")
+                    } else {
+                        PhotosPicker(selection: $selection, matching: .images) {
+                            Label(photo == nil ? "Add photo" : "Replace photo", systemImage: "photo")
+                        }
+                    }
+                }
+                .task(id: selection) {
+                    guard let item = selection else { return }
+                    error = ""
+                    do {
+                        guard let bytes = try await item.loadTransferable(type: Data.self),
+                              let jpeg = await shopJPEG(bytes) else { throw CocoaError(.fileReadCorruptFile) }
+                        guard !Task.isCancelled else { return }
+                        photo = jpeg
+                    } catch {
+                        guard !Task.isCancelled else { return }
+                        self.error = "Couldn’t load photo. Choose an image stored on this phone."
+                    }
+                    selection = nil
+                }
                 if !error.isEmpty { Text(error).foregroundStyle(.red) }
             }
             .navigationTitle("Log visit")
@@ -109,12 +145,25 @@ struct VisitForm: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
                         do {
-                            try log.add(Visit(id: UUID(), date: Date(), shop: name, outcome: outcome, note: note))
+                            try log.add(Visit(id: UUID(), date: Date(), shop: name, outcome: outcome, note: note, photo: photo))
                             dismiss()
                         } catch { self.error = error.localizedDescription }
-                    }.disabled(name.isEmpty)
+                    }.disabled(name.isEmpty || selection != nil)
                 }
             }
         }
     }
+}
+
+// Downsample before decoding and omit the original metadata, including GPS.
+private func shopJPEG(_ bytes: Data) async -> Data? {
+    guard let source = CGImageSourceCreateWithData(bytes as CFData, nil) else { return nil }
+    let options: [CFString: Any] = [
+        kCGImageSourceCreateThumbnailFromImageAlways: true,
+        kCGImageSourceCreateThumbnailWithTransform: true,
+        kCGImageSourceThumbnailMaxPixelSize: 1024
+    ]
+    guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+    else { return nil }
+    return UIImage(cgImage: image).jpegData(compressionQuality: 0.72)
 }

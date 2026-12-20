@@ -8,6 +8,7 @@ struct Visit: Codable, Identifiable {
     let outcome: String
     let note: String
     var synced = false
+    var photo: Data? = nil
 }
 
 @MainActor @Observable

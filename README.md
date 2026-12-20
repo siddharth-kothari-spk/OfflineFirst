@@ -28,3 +28,7 @@ Tests cover pending data after restart, idempotent retry and protection against 
 ## Next change
 
 Replace the stub with an authenticated PUT by visit UUID. Back off transient failures with jitter and isolate permanent validation errors so one bad record cannot hold up the queue. For larger histories, move synchronous snapshot writes off the main actor into a transactional SQLite store.
+
+## Shop-front photo
+
+Use **Add photo** in the form to choose one image from Photos. You can replace or remove it before saving. For offline use, pick a photo already on your phone. Take new pictures with the system Camera app first. The app resizes the image to at most 1024 pixels on its longest side and stores a JPEG with the visit and its stub receipt. Existing visits without photos remain readable. For a large photo history, store files separately to avoid rewriting every image on each sync.
