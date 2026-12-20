@@ -2,6 +2,8 @@
 
 A two-screen SwiftUI visit log for iPhone. Built with Codex. See [the plan](PLAN.md) for four persistence options and the tradeoffs behind the choice.
 
+[Watch the simulator demo](demo.mp4) · A scripted sample logs a visit offline and shows it syncing when the stub reconnects.
+
 ## Run
 
 From the repository root on macOS with full Xcode selected and an iOS 17+ iPhone simulator installed, run `./run.sh`. It uses a booted iPhone or boots the first available one. If no standalone Simulator window opens, open OfflineFirst.xcodeproj in Xcode, select that iPhone and press Run. No packages or account required.
