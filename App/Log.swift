@@ -62,3 +62,18 @@ final class VisitLog {
         }
     }
 }
+
+// Original file-based delivery stub, kept for reference.
+// The delay simulates network latency. Offline attempts throw before writing,
+// so VisitLog.sync leaves the visit pending. Online attempts atomically write
+// the entire Visit, including its local sync flag, to a file named by UUID.
+// The active VisitAPI.mock instead handles a PUT request, stores only the
+// upload payload and returns an HTTP status for VisitAPI.upload to check.
+//
+// // A repeated delivery replaces the same receipt, even after a restart.
+// func deliver(_ visit: Visit, to directory: URL, offline: Bool) async throws {
+//     try await Task.sleep(for: .milliseconds(350))
+//     guard !offline else { throw URLError(.notConnectedToInternet) }
+//     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+//     try JSONEncoder().encode(visit).write(to: directory.appending(path: visit.id.uuidString), options: .atomic)
+// }
