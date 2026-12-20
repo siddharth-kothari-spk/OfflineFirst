@@ -23,7 +23,7 @@ Run on macOS 14+ with Xcode installed.
 mkdir -p .build && swiftc App/Log.swift Tests.swift -o .build/tests && .build/tests
 ```
 
-Tests cover pending data after restart, idempotent retry and protection against overwriting unreadable data. Verified with Xcode 27.2 and launched on an iPhone 18 Pro simulator running iOS 27.2.
+Tests cover pending data after restart, idempotent retry overlapping retries, saving during delivery, photo persistence and protection against overwriting unreadable data. Verified with Xcode 27.2 and launched on an iPhone 18 Pro simulator running iOS 27.2.
 
 ## Next change
 

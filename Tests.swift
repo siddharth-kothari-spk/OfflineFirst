@@ -28,5 +28,38 @@ struct Tests {
         do { try damaged.add(visit); fatalError("Overwrote damaged storage") }
         catch { precondition(damaged.blocked) }
         print("PASS corrupt file protection")
+
+        try await testRetryWithNewVisit(in: dir)
+    }
+
+    static func testRetryWithNewVisit(in dir: URL) async throws {
+        let file = dir.appending(path: "queue")
+        let log = VisitLog(file: file)
+        let first = Visit(id: UUID(), date: .distantPast, shop: "A", outcome: "Closed",
+                          note: "", photo: Data([1, 2, 3]))
+        let second = Visit(id: UUID(), date: .now, shop: "B", outcome: "Follow up", note: "")
+        try log.add(first)
+        var attempts = 0
+        for _ in 0..<2 {
+            await log.sync { _ in
+                attempts += 1
+                throw URLError(.timedOut)
+            }
+        }
+        precondition(attempts == 2 && !log.visits[0].synced)
+        await log.sync { visit in
+            precondition(visit.id == first.id)
+            // Simulate another save while the request is in flight.
+            try log.add(second)
+            await log.sync { _ in fatalError("Overlapping sync") }
+        }
+        let reopened = VisitLog(file: file)
+        precondition(reopened.visits.map(\.synced) == [false, true])
+        precondition(reopened.visits.last?.photo == first.photo)
+        var sent: [UUID] = []
+        await reopened.sync { sent.append($0.id) }
+        precondition(sent == [second.id])
+        precondition(VisitLog(file: file).visits.allSatisfy(\.synced))
+        print("PASS repeated failures, overlapping retry and new save during delivery")
     }
 }
