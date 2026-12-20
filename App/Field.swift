@@ -85,7 +85,8 @@ struct TodayView: View {
 
     private func sync() async {
         await log.sync { visit in
-            try await deliver(visit, to: URL.applicationSupportDirectory.appending(path: "stub"), offline: offline)
+            let api = VisitAPI.mock(directory: URL.applicationSupportDirectory.appending(path: "stub"), offline: offline)
+            try await api.upload(visit)
         }
     }
 }

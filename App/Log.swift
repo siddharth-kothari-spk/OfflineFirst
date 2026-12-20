@@ -62,11 +62,3 @@ final class VisitLog {
         }
     }
 }
-
-// A repeated delivery replaces the same receipt, even after a restart.
-func deliver(_ visit: Visit, to directory: URL, offline: Bool) async throws {
-    try await Task.sleep(for: .milliseconds(350))
-    guard !offline else { throw URLError(.notConnectedToInternet) }
-    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-    try JSONEncoder().encode(visit).write(to: directory.appending(path: visit.id.uuidString), options: .atomic)
-}

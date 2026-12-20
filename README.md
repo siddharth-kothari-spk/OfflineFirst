@@ -22,14 +22,14 @@ App/Log.swift writes Application Support/visits.json before the form closes. The
 Run on macOS 14+ with Xcode installed.
 
 ```sh
-mkdir -p .build && swiftc App/Log.swift Tests.swift -o .build/tests && .build/tests
+mkdir -p .build && swiftc App/Log.swift App/VisitAPI.swift Tests.swift -o .build/tests && .build/tests
 ```
 
-Tests cover pending data after restart, idempotent retry overlapping retries, saving during delivery, photo persistence and protection against overwriting unreadable data. Verified with Xcode 27.2 and launched on an iPhone 18 Pro simulator running iOS 27.2.
+Tests cover pending data after restart, HTTP request encoding, response handling, idempotent and overlapping retries, saving during delivery, photo persistence and protection against overwriting unreadable data. Verified with Xcode 27.2 and launched on an iPhone 18 Pro simulator running iOS 27.2.
 
 ## Next change
 
-Replace the stub with an authenticated PUT by visit UUID. Back off transient failures with jitter and isolate permanent validation errors so one bad record cannot hold up the queue. For larger histories, move synchronous snapshot writes off the main actor into a transactional SQLite store.
+See the [server sync TODO](TODO.md). The app currently builds `PUT https://offlinefirst.invalid/v1/visits/{uuid}` requests and handles them entirely on the device. For larger histories, move synchronous snapshot writes off the main actor into a transactional SQLite store.
 
 ## Shop-front photo
 
