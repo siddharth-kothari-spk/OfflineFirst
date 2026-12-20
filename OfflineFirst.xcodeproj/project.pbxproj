@@ -1,0 +1,13 @@
+// !$*UTF8*$!
+{archiveVersion = 1; classes = {}; objectVersion = 77; objects = {
+000000000000000000000041 = {isa = PBXProject; buildConfigurationList = 000000000000000000000042; compatibilityVersion = "Xcode 16.0"; mainGroup = 000000000000000000000043; targets = (000000000000000000000044,); };
+000000000000000000000042 = {isa = XCConfigurationList; buildConfigurations = (000000000000000000000045,); defaultConfigurationName = Debug;};
+000000000000000000000045 = {isa = XCBuildConfiguration; name = Debug; buildSettings = { ALWAYS_SEARCH_USER_PATHS = NO; SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SWIFT_VERSION = 5.0; };};
+000000000000000000000043 = {isa = PBXGroup; children = (000000000000000000000046,000000000000000000000047,); sourceTree = "<group>";};
+000000000000000000000046 = {isa = PBXFileSystemSynchronizedRootGroup; path = App; sourceTree = "<group>";};
+000000000000000000000047 = {isa = PBXFileReference; path = OfflineFirst.app; explicitFileType = wrapper.application; sourceTree = BUILT_PRODUCTS_DIR;};
+000000000000000000000044 = {isa = PBXNativeTarget; name = OfflineFirst; productName = OfflineFirst; productReference = 000000000000000000000047; productType = "com.apple.product-type.application"; buildConfigurationList = 000000000000000000000048; buildPhases = (000000000000000000000049,); fileSystemSynchronizedGroups = (000000000000000000000046,); dependencies = (); buildRules = ();};
+000000000000000000000049 = {isa = PBXSourcesBuildPhase; files = (); buildActionMask = 2147483647; runOnlyForDeploymentPostprocessing = 0;};
+000000000000000000000048 = {isa = XCConfigurationList; buildConfigurations = (00000000000000000000004A,); defaultConfigurationName = Debug;};
+00000000000000000000004A = {isa = XCBuildConfiguration; name = Debug; buildSettings = { PRODUCT_BUNDLE_IDENTIFIER = demo.field.OfflineFirst; PRODUCT_NAME = OfflineFirst; TARGETED_DEVICE_FAMILY = 1; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; };};
+}; rootObject = 000000000000000000000041;}

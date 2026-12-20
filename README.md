@@ -1,0 +1,30 @@
+# OfflineFirst
+
+A two-screen SwiftUI visit log for iPhone. Built with Codex. See [the plan](PLAN.md) for four persistence options and the tradeoffs behind the choice.
+
+## Run
+
+From the repository root on macOS with full Xcode selected and an iOS 17+ iPhone simulator installed, run `./run.sh`. It uses a booted iPhone or boots the first available one. If no standalone Simulator window opens, open OfflineFirst.xcodeproj in Xcode, select that iPhone and press Run. No packages or account required.
+
+## Check the offline flow
+
+1. Open the cloud menu and enable **Simulate offline**. This switch controls the local stub independently of actual network connectivity.
+2. Tap **Log visit**, enter a shop, choose an outcome, optionally enter a note and save. Look for **Pending sync**.
+3. Quit and relaunch. The visit and offline setting should remain. Disable the switch and watch for **Synced**.
+4. The list shows the current local day. The pending count and retry loop include older records.
+
+App/Log.swift writes Application Support/visits.json before the form closes. The foreground loop retries every five seconds, on activation and when visits or connectivity settings change. The stub writes a receipt per UUID under Application Support/stub. Replaying after an interrupted acknowledgment replaces the same receipt. Synced means locally acknowledged only. Uninstalling deletes both copies.
+
+## Tests
+
+Run on macOS 14+ with Xcode installed.
+
+```sh
+mkdir -p .build && swiftc App/Log.swift Tests.swift -o .build/tests && .build/tests
+```
+
+Tests cover pending data after restart, idempotent retry and protection against overwriting unreadable data. Verified with Xcode 27.2 and launched on an iPhone 18 Pro simulator running iOS 27.2.
+
+## Next change
+
+Replace the stub with an authenticated PUT by visit UUID. Back off transient failures with jitter and isolate permanent validation errors so one bad record cannot hold up the queue. For larger histories, move synchronous snapshot writes off the main actor into a transactional SQLite store.
